@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Daily Sip | Admin Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #a67b5b;
+            --dark-coffee: #2c1e1a;
+            --cream: #fdfaf7;
+            /* Transparent glass effect gaya ng customer login */
+            --glass: rgba(255, 255, 255, 0.12); 
+            --glass-border: rgba(255, 255, 255, 0.18);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #1a1a1a url('https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&q=80&w=1887') no-repeat center center/cover;
+            display: flex;
+            justify-content: center;
+            align-items: center; /* Perpektong centered vertical */
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px; /* Space sa paligid para hindi sagad sa phone */
+            box-sizing: border-box;
+            overflow: hidden; /* Tinanggal ang scroll */
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.7); /* Mas dark para sa admin portal vibe */
+            z-index: 1;
+        }
+
+        .login-container {
+            position: relative;
+            z-index: 2;
+            background: var(--glass);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            padding: 40px 30px;
+            border-radius: 35px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+            width: 100%;
+            max-width: 350px;
+            text-align: center;
+            box-sizing: border-box;
+            /* Iwas dikit sa top/bottom ng phone */
+            max-height: 90vh; 
+            overflow-y: auto; /* Just in case sumobra ang content sa sobrang liit na screen */
+        }
+
+        /* Hide scrollbar para sa loob ng card kung sakaling mag-scroll */
+        .login-container::-webkit-scrollbar { display: none; }
+
+        .login-logo-wrapper {
+            background: var(--dark-coffee);
+            width: 75px;
+            height: 75px;
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            color: white;
+            font-size: 38px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .login-container h1 {
+            font-size: 24px;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 5px;
+            letter-spacing: -0.5px;
+        }
+
+        .sub-text {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 13px;
+            margin-bottom: 30px;
+            display: block;
+        }
+
+        .input-box {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .input-box i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--accent);
+            font-size: 16px;
+        }
+
+        .input-box input {
+            width: 100%;
+            padding: 15px 15px 15px 50px;
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            outline: none;
+            box-sizing: border-box;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .input-box input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .input-box input:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--accent);
+            box-shadow: 0 0 15px rgba(166, 123, 91, 0.2);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 16px;
+            background: var(--dark-coffee);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 18px;
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+        .login-btn:hover {
+            background: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .back-link {
+            margin-top: 25px;
+            display: inline-block;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.6);
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .back-link:hover {
+            color: var(--accent);
+        }
+
+        /* Message Overlays (Success/Error) */
+        .overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 2000;
+            backdrop-filter: blur(10px);
+        }
+        
+        .hidden { display: none; }
+        
+        .message-box {
+            background: white;
+            padding: 30px;
+            border-radius: 25px;
+            text-align: center;
+            width: 85%;
+            max-width: 300px;
+        }
+
+        .message-box h2 { font-size: 18px; font-weight: 800; margin-bottom: 10px; color: var(--dark-coffee); }
+        .message-box p { color: #666; font-size: 13px; margin-bottom: 20px; }
+        .message-box button {
+            width: 100%;
+            padding: 12px;
+            cursor: pointer;
+            background: var(--dark-coffee);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-container">
+        <div class="login-logo-wrapper">
+            <i class="fa-solid fa-user-shield"></i>
+        </div>
+        <h1>Admin Portal</h1>
+        <span class="sub-text">Secure Access Control</span>
+        
+        <form id="adminLoginForm">
+            <div class="input-box">
+                <i class="fa-solid fa-user"></i>
+                <input type="text" id="adminUser" placeholder="Admin Username" required>
+            </div>
+            <div class="input-box">
+                <i class="fa-solid fa-lock"></i>
+                <input type="password" id="adminPass" placeholder="Admin Password" required>
+            </div>
+            <button type="submit" class="login-btn">Secure Login</button>
+        </form>
+
+        <a href="login_customer.html" class="back-link">
+            <i class="fa-solid fa-arrow-left" style="margin-right: 5px;"></i> Back to Store
+        </a>
+    </div>
+
+    <!-- Modal Message -->
+    <div id="message-overlay" class="overlay hidden">
+        <div class="message-box">
+            <div id="icon-container" style="font-size: 40px; margin-bottom: 10px;"></div>
+            <h2 id="msg-title"></h2>
+            <p id="msg-text"></p>
+            <button id="msg-btn">Confirm</button>
+        </div>
+    </div>
+
+    <script>
+        const overlay = document.getElementById("message-overlay");
+        const msgTitle = document.getElementById("msg-title");
+        const msgText = document.getElementById("msg-text");
+        const msgBtn = document.getElementById("msg-btn");
+        const iconContainer = document.getElementById("icon-container");
+
+        function showMessage(title, text, type, btnAction) {
+            msgTitle.textContent = title;
+            msgText.textContent = text;
+            
+            if(type === 'success') {
+                iconContainer.innerHTML = '<i class="fa-solid fa-circle-check" style="color: #388e3c;"></i>';
+            } else {
+                iconContainer.innerHTML = '<i class="fa-solid fa-circle-exclamation" style="color: #d32f2f;"></i>';
+            }
+
+            msgBtn.onclick = () => {
+                overlay.classList.add("hidden");
+                if (btnAction) btnAction();
+            };
+            overlay.classList.remove("hidden");
+        }
+
+        document.getElementById("adminLoginForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+            const user = document.getElementById("adminUser").value;
+            const pass = document.getElementById("adminPass").value;
+
+            // Static login test
+            if (user === "admin" && pass === "admin") {
+                showMessage("Access Granted", "Welcome back, System Administrator!", "success", () => {
+                    window.location.href = "admin_dash.php";
+                });
+            } else {
+                showMessage("Access Denied", "Invalid Admin Credentials.", "error", null);
+            }
+        });
+    </script>
+</body>
+</html>
